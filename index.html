@@ -1,0 +1,1203 @@
+<!DOCTYPE html>
+<html lang="pt-BR">x
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Amigo Secreto - Sorteio Online e Seguro</title>
+    <!-- Tailwind CSS via CDN -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Google Fonts: Plus Jakarta Sans & Inter -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap" rel="stylesheet">
+    
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Inter', 'sans-serif'],
+                        display: ['Plus Jakarta Sans', 'sans-serif'],
+                    },
+                    colors: {
+                        ruby: {
+                            50: '#fff1f2',
+                            100: '#ffe4e6',
+                            200: '#fecdd3',
+                            500: '#f43f5e',
+                            600: '#e11d48',
+                            700: '#be123c',
+                            800: '#9f1239',
+                        },
+                        gold: {
+                            50: '#fffbeb',
+                            100: '#fef3c7',
+                            400: '#fbbf24',
+                            500: '#f59e0b',
+                            600: '#d97706',
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        /* Estilos personalizados para animações 3D e scrollbar suave */
+        body {
+            background-color: #faf9f8;
+            background-image: radial-gradient(#fecdd3 0.75px, transparent 0.75px), radial-gradient(#fde68a 0.75px, #faf9f8 0.75px);
+            background-size: 32px 32px;
+            background-position: 0 0, 16px 16px;
+        }
+
+        .perspective-1000 {
+            perspective: 1000px;
+        }
+
+        .transform-style-3d {
+            transform-style: preserve-3d;
+        }
+
+        .backface-hidden {
+            backface-visibility: hidden;
+            -webkit-backface-visibility: hidden;
+        }
+
+        .rotate-y-180 {
+            transform: rotateY(180deg);
+        }
+
+        @keyframes float {
+            0%, 100% { transform: translateY(0px); }
+            50% { transform: translateY(-6px); }
+        }
+
+        .animate-float {
+            animation: float 3s ease-in-out infinite;
+        }
+
+        @keyframes popIn {
+            0% { opacity: 0; transform: scale(0.95) translateY(8px); }
+            100% { opacity: 1; transform: scale(1) translateY(0); }
+        }
+
+        .animate-pop-in {
+            animation: popIn 0.35s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+        }
+    </style>
+</head>
+<body class="text-slate-800 antialiased min-h-screen flex flex-col selection:bg-ruby-200 selection:text-ruby-800">
+
+    <!-- Canvas de Confetes (Fixo sobre a tela quando ativado) -->
+    <canvas id="confetti-canvas" class="fixed inset-0 pointer-events-none z-50 w-full h-full hidden"></canvas>
+
+    <!-- Notificação Toast Flutuante -->
+    <div id="toast-container" class="fixed bottom-5 right-5 z-50 flex flex-col gap-2 pointer-events-none max-w-sm w-full px-4 sm:px-0"></div>
+
+    <!-- Modal de Confirmação Personalizado (Substitui alert/confirm) -->
+    <div id="custom-modal" class="fixed inset-0 z-40 hidden items-center justify-center p-4 bg-slate-900/50 backdrop-blur-sm transition-opacity">
+        <div class="bg-white rounded-3xl max-w-md w-full p-6 shadow-2xl border border-slate-100 animate-pop-in">
+            <div id="modal-icon-wrapper" class="w-12 h-12 rounded-2xl bg-amber-100 text-amber-600 flex items-center justify-center mb-4">
+                <!-- Ícone inserido via JS -->
+            </div>
+            <h3 id="modal-title" class="font-display text-xl font-bold text-slate-900 mb-2">Título do Modal</h3>
+            <p id="modal-message" class="text-slate-600 text-sm leading-relaxed mb-6">Mensagem de confirmação.</p>
+            <div class="flex flex-col-reverse sm:flex-row gap-2.5 justify-end">
+                <button id="modal-cancel-btn" class="px-4 py-2.5 rounded-xl font-medium text-slate-600 hover:bg-slate-100 transition-colors text-sm">
+                    Cancelar
+                </button>
+                <button id="modal-confirm-btn" class="px-5 py-2.5 rounded-xl font-semibold text-white bg-ruby-600 hover:bg-ruby-700 shadow-md shadow-ruby-600/20 transition-all text-sm">
+                    Confirmar
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Cabeçalho -->
+    <header class="w-full py-5 px-4 sm:px-6">
+        <div class="max-w-4xl mx-auto flex items-center justify-between">
+            <a href="#" onclick="resetToHome(event)" class="flex items-center gap-3 group focus:outline-none">
+                <div class="w-11 h-11 rounded-2xl bg-gradient-to-br from-ruby-500 to-ruby-700 text-white flex items-center justify-center shadow-lg shadow-ruby-600/25 group-hover:scale-105 transition-transform">
+                    <!-- Ícone de Presente SVG -->
+                    <svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M20 12v10H4V12M2 7h20v5H2V7zm10 0v15m0-15H7.5a2.5 2.5 0 110-5C11 2 12 7 12 7zm0 0h4.5a2.5 2.5 0 100-5C13 2 12 7 12 7z"/>
+                    </svg>
+                </div>
+                <div>
+                    <h1 class="font-display font-extrabold text-xl sm:text-2xl tracking-tight text-slate-900 leading-none">
+                        Amigo <span class="text-ruby-600">Secreto</span>
+                    </h1>
+                    <p class="text-xs text-slate-500 font-medium mt-0.5">Sorteio 100% sigiloso e sem cadastro</p>
+                </div>
+            </a>
+
+            <div class="hidden sm:flex items-center gap-2 text-xs font-medium text-slate-600 bg-white/80 backdrop-blur border border-slate-200/80 px-3.5 py-2 rounded-full shadow-sm">
+                <span class="w-2 h-2 rounded-full bg-emerald-500 animate-pulse"></span>
+                <span>Algoritmo Ciclo Único (Par ou Ímpar)</span>
+            </div>
+        </div>
+    </header>
+
+    <!-- Conteúdo Principal -->
+    <main class="flex-grow w-full max-w-4xl mx-auto px-4 sm:px-6 py-4 sm:py-8">
+
+        <!-- =================================================================== -->
+        <!-- VISÃO 1: CONFIGURAÇÃO DO SORTEIO (CRIAÇÃO DA LISTA)                 -->
+        <!-- =================================================================== -->
+        <section id="view-setup" class="space-y-6 animate-pop-in">
+            
+            <!-- Banner Explicativo -->
+            <div class="bg-white rounded-3xl p-6 sm:p-8 shadow-xl shadow-slate-200/50 border border-slate-100 relative overflow-hidden">
+                <div class="absolute -right-10 -top-10 w-40 h-40 bg-gradient-to-br from-ruby-100 to-amber-100 rounded-full opacity-60 blur-2xl pointer-events-none"></div>
+                
+                <div class="relative z-10">
+                    <div class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-ruby-50 text-ruby-700 text-xs font-semibold mb-3 border border-ruby-100">
+                        <svg class="w-3.5 h-3.5" fill="currentColor" viewBox="0 0 20 20"><path fill-rule="evenodd" d="M5 9V7a5 5 0 0110 0v2a2 2 0 012 2v5a2 2 0 01-2 2H5a2 2 0 01-2-2v-5a2 2 0 012-2zm8-2v2H7V7a3 3 0 016 0z" clip-rule="evenodd"/></svg>
+                        Sigilo Garantido no Navegador
+                    </div>
+                    <h2 class="font-display text-2xl sm:text-3xl font-extrabold text-slate-900 mb-2">
+                        Organize seu Amigo Secreto em segundos
+                    </h2>
+                    <p class="text-slate-600 text-sm sm:text-base max-w-2xl leading-relaxed">
+                        Adicione os participantes (número par ou ímpar). Nosso algoritmo cria uma cadeia circular única onde <strong>ninguém tira a si mesmo</strong> e gera links secretos individuais para enviar no WhatsApp.
+                    </p>
+                </div>
+            </div>
+
+            <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+                
+                <!-- Coluna Esquerda: Detalhes do Evento & Inserção de Nomes -->
+                <div class="lg:col-span-7 space-y-6">
+                    
+                    <!-- Card: Detalhes Opcionais do Evento -->
+                    <div class="bg-white rounded-3xl p-6 shadow-lg shadow-slate-200/40 border border-slate-100">
+                        <div class="flex items-center justify-between mb-4">
+                            <h3 class="font-display font-bold text-base text-slate-900 flex items-center gap-2">
+                                <span class="w-7 h-7 rounded-lg bg-amber-100 text-amber-600 flex items-center justify-center">
+                                    <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z"/></svg>
+                                </span>
+                                Detalhes do Evento <span class="text-xs font-normal text-slate-400">(Opcional)</span>
+                            </h3>
+                        </div>
+
+                        <div class="grid grid-cols-1 sm:grid-cols-3 gap-3.5">
+                            <div class="sm:col-span-3">
+                                <label for="event-name" class="block text-xs font-semibold text-slate-600 mb-1">Nome do Grupo / Festa</label>
+                                <input type="text" id="event-name" placeholder="Ex: Natal da Família Silva 2026" 
+                                    class="w-full px-3.5 py-2.5 rounded-xl bg-slate-50 border border-slate-200 text-sm focus:bg-white focus:outline-none focus:ring-2 focus:ring-ruby-500/30 focus:border-ruby-500 transition-all">
+                            </div>
+                            <div class="sm:col-span-2">
+                                <label for="event-date" class="block text-xs font-semibold text-slate-600 mb-1">Data da Revelação</label>
+                                <input type="text" id="event-date" placeholder="Ex: 24/12 às 21h" 
+                                    class="w-full px-3.5 py-2.5 rounded-xl bg-slate-50 border border-slate-200 text-sm focus:bg-white focus:outline-none focus:ring-2 focus:ring-ruby-500/30 focus:border-ruby-500 transition-all">
+                            </div>
+                            <div class="sm:col-span-1">
+                                <label for="event-value" class="block text-xs font-semibold text-slate-600 mb-1">Valor Sugerido</label>
+                                <input type="text" id="event-value" placeholder="Ex: R$ 80,00" 
+                                    class="w-full px-3.5 py-2.5 rounded-xl bg-slate-50 border border-slate-200 text-sm focus:bg-white focus:outline-none focus:ring-2 focus:ring-ruby-500/30 focus:border-ruby-500 transition-all">
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Card: Adicionar Participantes -->
+                    <div class="bg-white rounded-3xl p-6 shadow-lg shadow-slate-200/40 border border-slate-100">
+                        <div class="flex items-center justify-between mb-4">
+                            <h3 class="font-display font-bold text-base text-slate-900 flex items-center gap-2">
+                                <span class="w-7 h-7 rounded-lg bg-ruby-100 text-ruby-600 flex items-center justify-center">
+                                    <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M18 9v3m0 0v3m0-3h3m-3 0h-3m-2-5a4 4 0 11-8 0 4 4 0 018 0zM3 20a6 6 0 0112 0v1H3v-1z"/></svg>
+                                </span>
+                                Adicionar Participantes
+                            </h3>
+                            <button type="button" onclick="toggleBulkMode()" id="btn-toggle-bulk" class="text-xs font-semibold text-ruby-600 hover:text-ruby-700 underline underline-offset-2">
+                                Colar lista de nomes
+                            </button>
+                        </div>
+
+                        <!-- Modo Individual -->
+                        <div id="single-input-box" class="space-y-3">
+                            <div class="flex gap-2">
+                                <input type="text" id="participant-input" placeholder="Digite o nome e aperte Enter..." autocomplete="off"
+                                    class="flex-grow px-4 py-3 rounded-xl bg-slate-50 border border-slate-200 text-sm font-medium focus:bg-white focus:outline-none focus:ring-2 focus:ring-ruby-500/30 focus:border-ruby-500 transition-all">
+                                <button type="button" onclick="addSingleParticipant()" 
+                                    class="px-5 py-3 rounded-xl bg-slate-900 hover:bg-slate-800 text-white font-semibold text-sm transition-all flex items-center gap-1.5 shrink-0 active:scale-95">
+                                    <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 4v16m8-8H4"/></svg>
+                                    <span>Adicionar</span>
+                                </button>
+                            </div>
+                        </div>
+
+                        <!-- Modo Colar Lista em Lote -->
+                        <div id="bulk-input-box" class="hidden space-y-3">
+                            <textarea id="bulk-textarea" rows="4" placeholder="Cole os nomes aqui (um por linha ou separados por vírgula)&#10;Ex:&#10;Ana Clara&#10;Bruno Costa&#10;Carla Mendes"
+                                class="w-full px-4 py-3 rounded-xl bg-slate-50 border border-slate-200 text-sm focus:bg-white focus:outline-none focus:ring-2 focus:ring-ruby-500/30 focus:border-ruby-500 transition-all"></textarea>
+                            <div class="flex justify-end gap-2">
+                                <button type="button" onclick="toggleBulkMode()" class="px-4 py-2 rounded-xl text-xs font-semibold text-slate-600 hover:bg-slate-100">
+                                    Cancelar
+                                </button>
+                                <button type="button" onclick="addBulkParticipants()" class="px-4 py-2 rounded-xl bg-ruby-600 hover:bg-ruby-700 text-white text-xs font-semibold shadow-sm">
+                                    Importar Nomes
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+
+                </div>
+
+                <!-- Coluna Direita: Lista de Participantes & Ação de Sortear -->
+                <div class="lg:col-span-5">
+                    <div class="bg-white rounded-3xl p-6 shadow-lg shadow-slate-200/40 border border-slate-100 flex flex-col h-full">
+                        <div class="flex items-center justify-between mb-4">
+                            <div class="flex items-center gap-2">
+                                <h3 class="font-display font-bold text-base text-slate-900">Participantes</h3>
+                                <span id="participant-count-badge" class="px-2.5 py-0.5 rounded-full text-xs font-bold bg-slate-100 text-slate-700">
+                                    0
+                                </span>
+                            </div>
+                            <button type="button" id="btn-clear-all" onclick="confirmClearAll()" class="hidden text-xs font-medium text-slate-400 hover:text-ruby-600 transition-colors">
+                                Limpar lista
+                            </button>
+                        </div>
+
+                        <!-- Lista Scrollável -->
+                        <div id="participants-list-container" class="flex-grow min-h-[200px] max-h-[340px] overflow-y-auto pr-1 space-y-2 mb-5">
+                            <!-- Estado Vazio -->
+                            <div id="empty-state" class="h-full flex flex-col items-center justify-center text-center py-8 px-4 border-2 border-dashed border-slate-200 rounded-2xl">
+                                <div class="w-12 h-12 rounded-full bg-slate-100 text-slate-400 flex items-center justify-center mb-3">
+                                    <svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M17 20h5v-2a3 3 0 00-5.356-1.857M17 20H7m10 0v-2c0-.656-.126-1.283-.356-1.857M7 20H2v-2a3 3 0 015.356-1.857M7 20v-2c0-.656.126-1.283.356-1.857m0 0a5.002 5.002 0 019.288 0M15 7a3 3 0 11-6 0 3 3 0 016 0z"/></svg>
+                                </div>
+                                <p class="text-sm font-semibold text-slate-700">Nenhum participante ainda</p>
+                                <p class="text-xs text-slate-400 mt-1">Adicione pelo menos 3 pessoas para realizar o sorteio.</p>
+                            </div>
+                        </div>
+
+                        <!-- Aviso de Mínimo de 3 Participantes -->
+                        <div id="min-warning" class="mb-4 p-3 rounded-xl bg-amber-50 border border-amber-200/70 flex items-start gap-2.5 text-xs text-amber-800">
+                            <svg class="w-4 h-4 text-amber-500 shrink-0 mt-0.5" fill="currentColor" viewBox="0 0 20 20"><path fill-rule="evenodd" d="M18 10a8 8 0 11-16 0 8 8 0 0116 0zm-7-4a1 1 0 11-2 0 1 1 0 012 0zM9 9a1 1 0 000 2v3a1 1 0 001 1h1a1 1 0 100-2v-3a1 1 0 00-1-1H9z" clip-rule="evenodd"/></svg>
+                            <span>Adicione <strong>pelo menos 3 participantes</strong> (funciona com qualquer número par ou ímpar).</span>
+                        </div>
+
+                        <!-- Botão Principal de Sorteio -->
+                        <button type="button" id="btn-draw" onclick="executeDraw()" disabled
+                            class="w-full py-4 px-6 rounded-2xl font-display font-bold text-base text-white bg-gradient-to-r from-ruby-600 to-ruby-700 hover:from-ruby-500 hover:to-ruby-600 disabled:from-slate-300 disabled:to-slate-300 disabled:cursor-not-allowed shadow-lg shadow-ruby-600/25 disabled:shadow-none transition-all flex items-center justify-center gap-2 active:scale-[0.99]">
+                            <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M19.428 15.428a2 2 0 00-1.022-.547l-2.387-.477a6 6 0 00-3.86.517l-.318.158a6 6 0 01-3.86.517L6.05 15.21a2 2 0 00-1.806.547M8 4h8l-1 1v5.172a2 2 0 00.586 1.414l5 5c1.26 1.26.367 3.414-1.415 3.414H4.828c-1.782 0-2.674-2.154-1.414-3.414l5-5A2 2 0 009 10.172V5L8 4z"/></svg>
+                            <span>Realizar Sorteio Agora</span>
+                        </button>
+                    </div>
+                </div>
+
+            </div>
+        </section>
+
+
+        <!-- =================================================================== -->
+        <!-- VISÃO 2: RESULTADOS E COMPARTILHAMENTO (LINKS SECRETOS)             -->
+        <!-- =================================================================== -->
+        <section id="view-results" class="hidden space-y-6 animate-pop-in">
+            
+            <!-- Card de Sucesso -->
+            <div class="bg-white rounded-3xl p-6 sm:p-8 shadow-xl shadow-slate-200/50 border border-slate-100">
+                <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pb-6 border-b border-slate-100">
+                    <div>
+                        <div class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-emerald-50 text-emerald-700 text-xs font-bold mb-2 border border-emerald-200/60">
+                            <svg class="w-3.5 h-3.5" fill="currentColor" viewBox="0 0 20 20"><path fill-rule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zm3.707-9.293a1 1 0 00-1.414-1.414L9 10.586 7.707 9.293a1 1 0 00-1.414 1.414l2 2a1 1 0 001.414 0l4-4z" clip-rule="evenodd"/></svg>
+                            Sorteio Concluído com Sucesso!
+                        </div>
+                        <h2 id="results-event-title" class="font-display text-2xl font-extrabold text-slate-900">
+                            Links Secretos Gerados
+                        </h2>
+                        <p class="text-slate-600 text-sm mt-1">
+                            Envie o link exclusivo para cada participante. Os nomes sorteados estão ocultos para manter o sigilo!
+                        </p>
+                    </div>
+
+                    <div class="flex flex-wrap gap-2 shrink-0">
+                        <button type="button" onclick="confirmRedraw()" class="px-4 py-2.5 rounded-xl border border-slate-200 hover:bg-slate-50 text-slate-700 font-semibold text-xs transition-colors flex items-center gap-1.5">
+                            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15"/></svg>
+                            Sortear Novamente
+                        </button>
+                        <button type="button" onclick="backToEdit()" class="px-4 py-2.5 rounded-xl bg-slate-900 hover:bg-slate-800 text-white font-semibold text-xs transition-colors flex items-center gap-1.5">
+                            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z"/></svg>
+                            Editar Lista
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Resumo dos Detalhes do Evento (se preenchidos) -->
+                <div id="results-event-meta" class="hidden mt-4 flex flex-wrap gap-3 text-xs font-medium text-slate-600">
+                    <!-- Preenchido via JS -->
+                </div>
+
+                <!-- Aviso sobre hospedagem local (file://) vs Web (http/https) -->
+                <div id="local-file-warning" class="hidden mt-4 p-3.5 rounded-2xl bg-amber-50 border border-amber-200 text-xs text-amber-800 flex items-start gap-2.5">
+                    <svg class="w-4 h-4 text-amber-600 shrink-0 mt-0.5" fill="currentColor" viewBox="0 0 20 20"><path fill-rule="evenodd" d="M8.257 3.099c.765-1.36 2.722-1.36 3.486 0l5.58 9.92c.75 1.334-.213 2.98-1.742 2.98H4.42c-1.53 0-2.493-1.646-1.743-2.98l5.58-9.92zM11 13a1 1 0 11-2 0 1 1 0 012 0zm-1-8a1 1 0 00-1 1v3a1 1 0 002 0V6a1 1 0 00-1-1z" clip-rule="evenodd"/></svg>
+                    <div>
+                        <strong>Você está abrindo este arquivo localmente:</strong> Para que os links funcionem no celular dos seus amigos pelo WhatsApp, hospede este arquivo <code>index.html</code> gratuitamente no <strong>GitHub Pages</strong> (ou Vercel/Netlify).
+                    </div>
+                </div>
+
+                <!-- Lista de Cards dos Participantes -->
+                <div id="results-cards-grid" class="mt-6 grid grid-cols-1 md:grid-cols-2 gap-4">
+                    <!-- Cards gerados via JS -->
+                </div>
+            </div>
+
+        </section>
+
+
+        <!-- =================================================================== -->
+        <!-- VISÃO 3: REVELAÇÃO DO LINK SECRETO (#revelar=...)                   -->
+        <!-- =================================================================== -->
+        <section id="view-reveal" class="hidden max-w-lg mx-auto py-4 sm:py-8 animate-pop-in">
+            
+            <!-- Cartão Interativo com Flip 3D -->
+            <div class="perspective-1000 w-full">
+                <div id="reveal-card-inner" class="relative w-full transition-transform duration-700 transform-style-3d">
+                    
+                    <!-- FRENTE DO CARTÃO (Antes de revelar) -->
+                    <div id="reveal-card-front" class="bg-white rounded-3xl p-8 sm:p-10 shadow-2xl shadow-ruby-900/10 border border-slate-100 text-center backface-hidden">
+                        <div class="w-20 h-20 mx-auto rounded-3xl bg-gradient-to-br from-ruby-500 to-ruby-700 text-white flex items-center justify-center shadow-xl shadow-ruby-600/30 mb-6 animate-float">
+                            <svg class="w-10 h-10" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" d="M20 12v10H4V12M2 7h20v5H2V7zm10 0v15m0-15H7.5a2.5 2.5 0 110-5C11 2 12 7 12 7zm0 0h4.5a2.5 2.5 0 100-5C13 2 12 7 12 7z"/>
+                            </svg>
+                        </div>
+
+                        <p id="reveal-event-badge" class="hidden inline-block px-3.5 py-1 rounded-full bg-amber-100 text-amber-800 text-xs font-bold mb-3">
+                            Nome do Evento
+                        </p>
+
+                        <h2 class="font-display text-2xl sm:text-3xl font-extrabold text-slate-900 mb-2">
+                            Olá, <span id="reveal-giver-name" class="text-ruby-600">Participante</span>!
+                        </h2>
+                        <p class="text-slate-600 text-sm sm:text-base mb-8 leading-relaxed">
+                            Você recebeu um convite secreto. Certifique-se de que ninguém está olhando para a sua tela antes de abrir!
+                        </p>
+
+                        <button type="button" onclick="triggerReveal()" 
+                            class="w-full py-4 px-6 rounded-2xl font-display font-bold text-base sm:text-lg text-white bg-gradient-to-r from-ruby-600 to-ruby-700 hover:from-ruby-500 hover:to-ruby-600 shadow-xl shadow-ruby-600/30 transition-all transform hover:-translate-y-0.5 active:translate-y-0 flex items-center justify-center gap-2.5">
+                            <svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"/><path stroke-linecap="round" stroke-linejoin="round" d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z"/></svg>
+                            <span>Descobrir meu Amigo Secreto</span>
+                        </button>
+                    </div>
+
+                    <!-- VERSO DO CARTÃO (Após revelar) -->
+                    <div id="reveal-card-back" class="hidden bg-white rounded-3xl p-8 sm:p-10 shadow-2xl shadow-ruby-900/15 border-2 border-amber-300/80 text-center relative overflow-hidden">
+                        <div class="absolute top-0 inset-x-0 h-2 bg-gradient-to-r from-ruby-500 via-amber-400 to-ruby-600"></div>
+
+                        <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-ruby-50 text-ruby-700 text-xs font-bold mb-4">
+                            🎉 Seu Amigo Secreto é:
+                        </span>
+
+                        <div class="my-4 py-6 px-4 rounded-2xl bg-gradient-to-br from-amber-50 via-rose-50 to-amber-50 border border-amber-200/70 shadow-inner">
+                            <p id="reveal-receiver-name" class="font-display text-3xl sm:text-4xl font-extrabold text-slate-900 tracking-tight break-words">
+                                Nome Sorteado
+                            </p>
+                        </div>
+
+                        <!-- Informações adicionais do evento (Data e Valor) -->
+                        <div id="reveal-details-box" class="hidden mt-5 p-4 rounded-2xl bg-slate-50 border border-slate-100 text-left space-y-2 text-xs sm:text-sm text-slate-600">
+                            <!-- Preenchido via JS -->
+                        </div>
+
+                        <p class="text-xs text-slate-400 mt-6">
+                            Tire um print desta tela para não esquecer e mantenha o segredo até o dia da revelação! 🤫
+                        </p>
+                    </div>
+
+                </div>
+            </div>
+
+            <!-- Botão para criar um novo sorteio -->
+            <div class="mt-8 text-center">
+                <a href="#" onclick="resetToHome(event)" class="inline-flex items-center gap-2 px-5 py-2.5 rounded-full bg-white/90 hover:bg-white text-slate-600 hover:text-ruby-600 font-semibold text-xs shadow-sm border border-slate-200/80 transition-all">
+                    <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 4v16m8-8H4"/></svg>
+                    <span>Criar um novo sorteio de Amigo Secreto</span>
+                </a>
+            </div>
+
+        </section>
+
+    </main>
+
+    <!-- Rodapé -->
+    <footer class="w-full py-6 px-4 text-center text-xs text-slate-400 mt-auto">
+        <p>Funciona 100% no navegador • Nenhum dado é enviado para servidores externos</p>
+    </footer>
+
+    <!-- =================================================================== -->
+    <!-- LÓGICA JAVASCRIPT (ALGORITMO SATTOLO, CODIFICAÇÃO & CONFETES)       -->
+    <!-- =================================================================== -->
+    <script>
+        // ===================================================================
+        // 1. ESTADO DA APLICAÇÃO E PERSISTÊNCIA LOCAL
+        // ===================================================================
+        const STORAGE_KEY = 'amigo_secreto_state_v1';
+
+        let appState = {
+            participants: [], // Array de strings
+            eventName: '',
+            eventDate: '',
+            eventValue: '',
+            pairs: []         // Array de { giver: string, receiver: string, link: string }
+        };
+
+        // ===================================================================
+        // 2. ALGORITMO DE DERANGEMENT: CICLO ÚNICO DE SATTOLO
+        // ===================================================================
+        /**
+         * Gera uma permutação cíclica aleatória uniforme (Algoritmo de Sattolo).
+         * Garante matematicamente para qualquer N >= 3 (par ou ímpar):
+         * 1. Ninguém tira a si mesmo: result[i] !== list[i].
+         * 2. Não existem sub-ciclos de 2 pessoas (A tira B e B tira A).
+         * 3. Todos os participantes formam uma única cadeia fechada aleatória.
+         *
+         * @param {string[]} list Lista de nomes únicos
+         * @returns {Array<{giver: string, receiver: string}>} Pares sorteados
+         */
+        function generateSattoloDerangement(list) {
+            const n = list.length;
+            if (n < 3) {
+                throw new Error('São necessários pelo menos 3 participantes.');
+            }
+
+            // Cria uma cópia para embaralhar
+            const shuffled = [...list];
+
+            // Algoritmo de Sattolo: percorre de n-1 até 1, escolhendo índice j estritamente menor que i (0 <= j < i)
+            for (let i = n - 1; i > 0; i--) {
+                const j = Math.floor(Math.random() * i); // 0 <= j <= i - 1
+                const temp = shuffled[i];
+                shuffled[i] = shuffled[j];
+                shuffled[j] = temp;
+            }
+
+            // Monta os pares garantindo correspondência exata com a ordem original
+            // Como Sattolo produz um ciclo único, cada pessoa tira a próxima no ciclo
+            const pairs = [];
+            for (let i = 0; i < n; i++) {
+                pairs.push({
+                    giver: list[i],
+                    receiver: shuffled[i]
+                });
+            }
+
+            return pairs;
+        }
+
+        // ===================================================================
+        // 3. CODIFICAÇÃO / DECODIFICAÇÃO UTF-8 SEGURA PARA URL HASH
+        // ===================================================================
+        function encodePayload(dataObj) {
+            const jsonStr = JSON.stringify(dataObj);
+            // Converte UTF-8 corretamente antes do btoa para suportar acentos e emojis
+            const utf8Bytes = new TextEncoder().encode(jsonStr);
+            let binaryStr = '';
+            for (let i = 0; i < utf8Bytes.length; i++) {
+                binaryStr += String.fromCharCode(utf8Bytes[i]);
+            }
+            // Base64 URL-safe (substitui + por -, / por _, remove =)
+            return btoa(binaryStr)
+                .replace(/\+/g, '-')
+                .replace(/\//g, '_')
+                .replace(/=+$/, '');
+        }
+
+        function decodePayload(encodedStr) {
+            try {
+                // Restaura Base64 padrão
+                let base64 = encodedStr.replace(/-/g, '+').replace(/_/g, '/');
+                while (base64.length % 4) {
+                    base64 += '=';
+                }
+                const binaryStr = atob(base64);
+                const bytes = new Uint8Array(binaryStr.length);
+                for (let i = 0; i < binaryStr.length; i++) {
+                    bytes[i] = binaryStr.charCodeAt(i);
+                }
+                const jsonStr = new TextDecoder().decode(bytes);
+                return JSON.parse(jsonStr);
+            } catch (e) {
+                console.error('Erro ao decodificar link secreto:', e);
+                return null;
+            }
+        }
+
+        function buildSecretLink(giver, receiver) {
+            const payload = {
+                g: giver,
+                r: receiver,
+                e: appState.eventName.trim(),
+                d: appState.eventDate.trim(),
+                v: appState.eventValue.trim()
+            };
+            const encoded = encodePayload(payload);
+            // Pega a URL base limpa sem hash ou query string anterior
+            const baseUrl = window.location.href.split('#')[0].split('?')[0];
+            return `${baseUrl}#revelar=${encoded}`;
+        }
+
+        // ===================================================================
+        // 4. GERENCIAMENTO DE PARTICIPANTES & INTERFACE
+        // ===================================================================
+        function saveState() {
+            appState.eventName = document.getElementById('event-name').value;
+            appState.eventDate = document.getElementById('event-date').value;
+            appState.eventValue = document.getElementById('event-value').value;
+            try {
+                localStorage.setItem(STORAGE_KEY, JSON.stringify(appState));
+            } catch (e) {
+                // Ignora erros de quota ou modo privado
+            }
+        }
+
+        function loadState() {
+            try {
+                const saved = localStorage.getItem(STORAGE_KEY);
+                if (saved) {
+                    const parsed = JSON.parse(saved);
+                    appState = {
+                        participants: Array.isArray(parsed.participants) ? parsed.participants : [],
+                        eventName: parsed.eventName || '',
+                        eventDate: parsed.eventDate || '',
+                        eventValue: parsed.eventValue || '',
+                        pairs: Array.isArray(parsed.pairs) ? parsed.pairs : []
+                    };
+                }
+            } catch (e) {
+                console.error('Erro ao carregar rascunho:', e);
+            }
+
+            document.getElementById('event-name').value = appState.eventName;
+            document.getElementById('event-date').value = appState.eventDate;
+            document.getElementById('event-value').value = appState.eventValue;
+            renderParticipantsList();
+        }
+
+        function normalizeName(name) {
+            return name.trim().replace(/\s+/g, ' ');
+        }
+
+        function addSingleParticipant() {
+            const input = document.getElementById('participant-input');
+            const cleanName = normalizeName(input.value);
+
+            if (!cleanName) {
+                input.focus();
+                return;
+            }
+
+            const exists = appState.participants.some(
+                p => p.toLowerCase() === cleanName.toLowerCase()
+            );
+
+            if (exists) {
+                showToast(`"${cleanName}" já está na lista! Use sobrenome para diferenciar.`, 'warning');
+                input.select();
+                return;
+            }
+
+            appState.participants.push(cleanName);
+            appState.pairs = []; // Invalida sorteio anterior ao alterar lista
+            input.value = '';
+            input.focus();
+            saveState();
+            renderParticipantsList();
+        }
+
+        function toggleBulkMode() {
+            const singleBox = document.getElementById('single-input-box');
+            const bulkBox = document.getElementById('bulk-input-box');
+            const toggleBtn = document.getElementById('btn-toggle-bulk');
+
+            const isBulkHidden = bulkBox.classList.contains('hidden');
+            if (isBulkHidden) {
+                singleBox.classList.add('hidden');
+                bulkBox.classList.remove('hidden');
+                toggleBtn.textContent = 'Voltar para adição individual';
+                document.getElementById('bulk-textarea').focus();
+            } else {
+                bulkBox.classList.add('hidden');
+                singleBox.classList.remove('hidden');
+                toggleBtn.textContent = 'Colar lista de nomes';
+                document.getElementById('participant-input').focus();
+            }
+        }
+
+        function addBulkParticipants() {
+            const textarea = document.getElementById('bulk-textarea');
+            const rawText = textarea.value;
+
+            // Separa por quebra de linha ou vírgula
+            const rawNames = rawText.split(/[\n,]+/);
+            let addedCount = 0;
+            let duplicateCount = 0;
+
+            rawNames.forEach(raw => {
+                const cleanName = normalizeName(raw);
+                if (!cleanName) return;
+
+                const exists = appState.participants.some(
+                    p => p.toLowerCase() === cleanName.toLowerCase()
+                );
+
+                if (exists) {
+                    duplicateCount++;
+                } else {
+                    appState.participants.push(cleanName);
+                    addedCount++;
+                }
+            });
+
+            if (addedCount > 0) {
+                appState.pairs = [];
+                saveState();
+                renderParticipantsList();
+                showToast(`${addedCount} participante(s) adicionado(s)!`, 'success');
+            }
+
+            if (duplicateCount > 0) {
+                showToast(`${duplicateCount} nome(s) duplicado(s) ignorado(s).`, 'warning');
+            }
+
+            textarea.value = '';
+            toggleBulkMode();
+        }
+
+        function removeParticipant(index) {
+            appState.participants.splice(index, 1);
+            appState.pairs = [];
+            saveState();
+            renderParticipantsList();
+        }
+
+        function confirmClearAll() {
+            openModal({
+                title: 'Limpar toda a lista?',
+                message: 'Todos os participantes e detalhes do evento serão removidos deste dispositivo.',
+                confirmText: 'Sim, limpar tudo',
+                onConfirm: () => {
+                    appState = { participants: [], eventName: '', eventDate: '', eventValue: '', pairs: [] };
+                    document.getElementById('event-name').value = '';
+                    document.getElementById('event-date').value = '';
+                    document.getElementById('event-value').value = '';
+                    saveState();
+                    renderParticipantsList();
+                    showToast('Lista limpa com sucesso.', 'info');
+                }
+            });
+        }
+
+        function renderParticipantsList() {
+            const container = document.getElementById('participants-list-container');
+            const emptyState = document.getElementById('empty-state');
+            const badge = document.getElementById('participant-count-badge');
+            const clearBtn = document.getElementById('btn-clear-all');
+            const minWarning = document.getElementById('min-warning');
+            const drawBtn = document.getElementById('btn-draw');
+
+            const count = appState.participants.length;
+            badge.textContent = count;
+
+            // Remove itens existentes mantendo o emptyState
+            Array.from(container.children).forEach(child => {
+                if (child.id !== 'empty-state') {
+                    container.removeChild(child);
+                }
+            });
+
+            if (count === 0) {
+                emptyState.classList.remove('hidden');
+                clearBtn.classList.add('hidden');
+            } else {
+                emptyState.classList.add('hidden');
+                clearBtn.classList.remove('hidden');
+
+                appState.participants.forEach((name, idx) => {
+                    const item = document.createElement('div');
+                    item.className = 'flex items-center justify-between px-3.5 py-2.5 rounded-xl bg-slate-50 hover:bg-rose-50/50 border border-slate-200/70 transition-colors group';
+                    
+                    const initials = name.substring(0, 2).toUpperCase();
+                    item.innerHTML = `
+                        <div class="flex items-center gap-3 min-w-0">
+                            <span class="w-7 h-7 rounded-lg bg-white border border-slate-200 text-xs font-bold text-ruby-600 flex items-center justify-center shrink-0 shadow-xs">
+                                ${escapeHtml(initials)}
+                            </span>
+                            <span class="text-sm font-medium text-slate-800 truncate">${escapeHtml(name)}</span>
+                        </div>
+                        <button type="button" onclick="removeParticipant(${idx})" title="Remover ${escapeHtml(name)}"
+                            class="p-1.5 rounded-lg text-slate-400 hover:text-ruby-600 hover:bg-ruby-100/60 transition-colors">
+                            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"/></svg>
+                        </button>
+                    `;
+                    container.appendChild(item);
+                });
+            }
+
+            // Validação mínima de 3 participantes
+            if (count >= 3) {
+                minWarning.classList.add('hidden');
+                drawBtn.disabled = false;
+            } else {
+                minWarning.classList.remove('hidden');
+                drawBtn.disabled = true;
+            }
+        }
+
+        // ===================================================================
+        // 5. EXECUÇÃO DO SORTEIO & EXIBIÇÃO DOS LINKS SECRETOS
+        // ===================================================================
+        function executeDraw() {
+            if (appState.participants.length < 3) {
+                showToast('Adicione pelo menos 3 participantes para sortear.', 'warning');
+                return;
+            }
+
+            saveState();
+
+            try {
+                const rawPairs = generateSattoloDerangement(appState.participants);
+                appState.pairs = rawPairs.map(pair => ({
+                    giver: pair.giver,
+                    receiver: pair.receiver,
+                    link: buildSecretLink(pair.giver, pair.receiver)
+                }));
+
+                saveState();
+                renderResultsView();
+                switchView('view-results');
+                window.scrollTo({ top: 0, behavior: 'smooth' });
+                showToast('Sorteio realizado! Envie os links secretos.', 'success');
+            } catch (err) {
+                showToast(err.message, 'warning');
+            }
+        }
+
+        function confirmRedraw() {
+            openModal({
+                title: 'Refazer o sorteio?',
+                message: 'Isso gerará uma nova combinação aleatória e invalidará os links anteriores caso já tenha enviado algum.',
+                confirmText: 'Sim, sortear novamente',
+                onConfirm: () => {
+                    executeDraw();
+                }
+            });
+        }
+
+        function backToEdit() {
+            switchView('view-setup');
+        }
+
+        function renderResultsView() {
+            const titleEl = document.getElementById('results-event-title');
+            const metaEl = document.getElementById('results-event-meta');
+            const gridEl = document.getElementById('results-cards-grid');
+            const localWarning = document.getElementById('local-file-warning');
+
+            // Alerta se estiver rodando via file://
+            if (window.location.protocol === 'file:') {
+                localWarning.classList.remove('hidden');
+            } else {
+                localWarning.classList.add('hidden');
+            }
+
+            titleEl.textContent = appState.eventName.trim() 
+                ? `Links Secretos: ${appState.eventName.trim()}`
+                : 'Links Secretos Gerados';
+
+            // Metadados (Data e Valor)
+            const metaItems = [];
+            if (appState.eventDate.trim()) {
+                metaItems.push(`<span class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-slate-100">📅 Data: <strong>${escapeHtml(appState.eventDate.trim())}</strong></span>`);
+            }
+            if (appState.eventValue.trim()) {
+                metaItems.push(`<span class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-slate-100">🎁 Valor: <strong>${escapeHtml(appState.eventValue.trim())}</strong></span>`);
+            }
+            metaItems.push(`<span class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-slate-100">👥 Participantes: <strong>${appState.pairs.length}</strong></span>`);
+
+            metaEl.innerHTML = metaItems.join('');
+            metaEl.classList.remove('hidden');
+
+            // Renderiza cards individuais
+            gridEl.innerHTML = '';
+            appState.pairs.forEach((pair, index) => {
+                const card = document.createElement('div');
+                card.className = 'p-4 sm:p-5 rounded-2xl bg-slate-50/90 border border-slate-200/80 flex flex-col justify-between gap-4 hover:border-ruby-200 transition-all';
+
+                const whatsappText = buildWhatsAppMessage(pair);
+                const whatsappUrl = `https://api.whatsapp.com/send?text=${encodeURIComponent(whatsappText)}`;
+
+                card.innerHTML = `
+                    <div class="flex items-center justify-between gap-2">
+                        <div class="flex items-center gap-3 min-w-0">
+                            <div class="w-10 h-10 rounded-xl bg-gradient-to-br from-ruby-500 to-ruby-700 text-white font-display font-bold text-sm flex items-center justify-center shrink-0 shadow-sm">
+                                ${escapeHtml(pair.giver.substring(0, 2).toUpperCase())}
+                            </div>
+                            <div class="min-w-0">
+                                <p class="text-xs text-slate-400 font-medium">Link secreto de:</p>
+                                <h4 class="font-display font-bold text-base text-slate-900 truncate">${escapeHtml(pair.giver)}</h4>
+                            </div>
+                        </div>
+
+                        <!-- Botão discreto para revelar na tela (sorteio presencial) -->
+                        <button type="button" onclick="confirmRevealOnScreen(${index})" title="Revelar na tela agora (uso presencial)"
+                            class="p-2 rounded-xl text-slate-400 hover:text-slate-700 hover:bg-slate-200/60 transition-colors shrink-0">
+                            <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"/><path stroke-linecap="round" stroke-linejoin="round" d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z"/></svg>
+                        </button>
+                    </div>
+
+                    <div class="grid grid-cols-2 gap-2.5 pt-1">
+                        <button type="button" onclick="copySecretLink(${index}, this)"
+                            class="py-2.5 px-3 rounded-xl bg-white hover:bg-slate-100 text-slate-800 border border-slate-200 font-semibold text-xs transition-all flex items-center justify-center gap-1.5 shadow-2xs active:scale-95">
+                            <svg class="w-4 h-4 text-slate-500" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M8 16H6a2 2 0 01-2-2V6a2 2 0 012-2h8a2 2 0 012 2v2m-6 12h8a2 2 0 002-2v-8a2 2 0 00-2-2h-8a2 2 0 00-2 2v8a2 2 0 002 2z"/></svg>
+                            <span>Copiar Link</span>
+                        </button>
+
+                        <a href="${whatsappUrl}" target="_blank" rel="noopener noreferrer"
+                            class="py-2.5 px-3 rounded-xl bg-[#25D366] hover:bg-[#20bd5a] text-white font-semibold text-xs transition-all flex items-center justify-center gap-1.5 shadow-sm shadow-emerald-600/20 active:scale-95">
+                            <svg class="w-4 h-4 fill-current" viewBox="0 0 24 24"><path d="M12.031 6.172c-3.181 0-5.767 2.586-5.768 5.766-.001 1.298.38 2.27 1.019 3.287l-.582 2.128 2.182-.573c.978.58 1.911.928 3.145.929 3.178 0 5.767-2.587 5.768-5.766.001-3.187-2.575-5.77-5.764-5.771zm3.392 8.244c-.144.405-.837.774-1.17.824-.299.045-.677.063-1.092-.069-.252-.08-.575-.187-.988-.365-1.739-.751-2.874-2.502-2.961-2.617-.087-.116-.708-.94-.708-1.793s.448-1.273.607-1.446c.159-.173.346-.217.462-.217l.332.006c.106.005.249-.04.39.298.144.347.491 1.2.534 1.287.043.087.072.188.014.304-.058.116-.087.188-.173.289l-.26.304c-.087.086-.177.18-.076.354.101.174.449.741.964 1.201.662.591 1.221.774 1.394.86s.274.072.376-.043c.101-.116.433-.506.549-.68.116-.173.231-.145.39-.087s1.011.477 1.184.564.289.13.332.202c.045.072.045.419-.1.824z"/></svg>
+                            <span>WhatsApp</span>
+                        </a>
+                    </div>
+                `;
+                gridEl.appendChild(card);
+            });
+        }
+
+        function buildWhatsAppMessage(pair) {
+            const groupTitle = appState.eventName.trim() ? `*${appState.eventName.trim()}*` : '*Amigo Secreto*';
+            let msg = `🎁 Olá, *${pair.giver}*! O sorteio do ${groupTitle} já foi realizado!\n\n`;
+            if (appState.eventDate.trim()) {
+                msg += `📅 *Data:* ${appState.eventDate.trim()}\n`;
+            }
+            if (appState.eventValue.trim()) {
+                msg += `💰 *Valor sugerido:* ${appState.eventValue.trim()}\n`;
+            }
+            msg += `\n🤫 Clique no seu link secreto abaixo para descobrir quem você tirou (não compartilhe com ninguém!):\n${pair.link}`;
+            return msg;
+        }
+
+        function copySecretLink(index, btnElement) {
+            const pair = appState.pairs[index];
+            if (!pair) return;
+
+            // Método compatível com iFrames e navegadores modernos
+            const tempInput = document.createElement('textarea');
+            tempInput.value = pair.link;
+            tempInput.style.position = 'fixed';
+            tempInput.style.opacity = '0';
+            document.body.appendChild(tempInput);
+            tempInput.select();
+            
+            try {
+                document.execCommand('copy');
+                showToast(`Link de ${pair.giver} copiado!`, 'success');
+                
+                // Feedback visual temporário no botão
+                const originalHtml = btnElement.innerHTML;
+                btnElement.innerHTML = `<svg class="w-4 h-4 text-emerald-600" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7"/></svg><span class="text-emerald-700">Copiado!</span>`;
+                setTimeout(() => {
+                    btnElement.innerHTML = originalHtml;
+                }, 2000);
+            } catch (err) {
+                showToast('Não foi possível copiar automaticamente.', 'warning');
+            } finally {
+                document.body.removeChild(tempInput);
+            }
+        }
+
+        function confirmRevealOnScreen(index) {
+            const pair = appState.pairs[index];
+            if (!pair) return;
+
+            openModal({
+                title: `Revelar sorteio de ${pair.giver}?`,
+                message: `Atenção! Isso mostrará na tela quem ${pair.giver} tirou. Passe o aparelho apenas para ${pair.giver} antes de confirmar.`,
+                confirmText: `Sou ${pair.giver}, revelar!`,
+                onConfirm: () => {
+                    openModal({
+                        title: `🎁 Amigo Secreto de ${pair.giver}`,
+                        message: `Você tirou: ${pair.receiver.toUpperCase()}! Guarde segredo e clique em fechar antes de devolver o aparelho.`,
+                        confirmText: 'Entendi, fechar',
+                        hideCancel: true,
+                        isReveal: true,
+                        onConfirm: () => {}
+                    });
+                }
+            });
+        }
+
+        // ===================================================================
+        // 6. MODO DE REVELAÇÃO VIA HASH NA URL (#revelar=...)
+        // ===================================================================
+        let currentRevealData = null;
+
+        function checkUrlHash() {
+            const hash = window.location.hash;
+            if (hash && hash.startsWith('#revelar=')) {
+                const encoded = hash.replace('#revelar=', '').trim();
+                const data = decodePayload(encoded);
+
+                if (data && data.g && data.r) {
+                    currentRevealData = data;
+                    setupRevealScreen(data);
+                    switchView('view-reveal');
+                    return true;
+                } else {
+                    showToast('Link de revelação inválido ou corrompido.', 'warning');
+                }
+            }
+            return false;
+        }
+
+        function setupRevealScreen(data) {
+            document.getElementById('reveal-giver-name').textContent = data.g;
+            document.getElementById('reveal-receiver-name').textContent = data.r;
+
+            const eventBadge = document.getElementById('reveal-event-badge');
+            if (data.e) {
+                eventBadge.textContent = `✨ ${data.e}`;
+                eventBadge.classList.remove('hidden');
+            } else {
+                eventBadge.classList.add('hidden');
+            }
+
+            const detailsBox = document.getElementById('reveal-details-box');
+            const detailLines = [];
+            if (data.e) detailLines.push(`<div><strong>Grupo:</strong> ${escapeHtml(data.e)}</div>`);
+            if (data.d) detailLines.push(`<div><strong>Data da Revelação:</strong> ${escapeHtml(data.d)}</div>`);
+            if (data.v) detailLines.push(`<div><strong>Valor Sugerido:</strong> ${escapeHtml(data.v)}</div>`);
+
+            if (detailLines.length > 0) {
+                detailsBox.innerHTML = detailLines.join('');
+                detailsBox.classList.remove('hidden');
+            } else {
+                detailsBox.classList.add('hidden');
+            }
+
+            // Garante que o cartão comece fechado (frente visível)
+            document.getElementById('reveal-card-front').classList.remove('hidden');
+            document.getElementById('reveal-card-back').classList.add('hidden');
+        }
+
+        function triggerReveal() {
+            const front = document.getElementById('reveal-card-front');
+            const back = document.getElementById('reveal-card-back');
+
+            front.classList.add('hidden');
+            back.classList.remove('hidden');
+            back.classList.add('animate-pop-in');
+
+            launchConfetti();
+        }
+
+        function resetToHome(event) {
+            if (event) event.preventDefault();
+            // Remove o hash da URL sem recarregar a página
+            history.pushState('', document.title, window.location.pathname + window.location.search);
+            stopConfetti();
+            loadState();
+            switchView('view-setup');
+        }
+
+        // ===================================================================
+        // 7. UTILITÁRIOS DE UI (VIEWS, TOASTS, MODAL, ESCAPE HTML)
+        // ===================================================================
+        function switchView(viewId) {
+            ['view-setup', 'view-results', 'view-reveal'].forEach(id => {
+                const el = document.getElementById(id);
+                if (id === viewId) {
+                    el.classList.remove('hidden');
+                } else {
+                    el.classList.add('hidden');
+                }
+            });
+        }
+
+        function escapeHtml(text) {
+            const div = document.createElement('div');
+            div.textContent = text;
+            return div.innerHTML;
+        }
+
+        function showToast(message, type = 'info') {
+            const container = document.getElementById('toast-container');
+            const toast = document.createElement('div');
+
+            const colors = {
+                success: 'bg-slate-900 text-white border-emerald-500/40',
+                warning: 'bg-amber-600 text-white border-amber-400/40',
+                info: 'bg-slate-800 text-white border-slate-600/40'
+            };
+
+            toast.className = `${colors[type] || colors.info} px-4 py-3 rounded-2xl shadow-xl border text-xs sm:text-sm font-medium flex items-center gap-2.5 animate-pop-in pointer-events-auto`;
+            toast.innerHTML = `<span>${escapeHtml(message)}</span>`;
+
+            container.appendChild(toast);
+
+            setTimeout(() => {
+                toast.style.opacity = '0';
+                toast.style.transform = 'translateY(8px)';
+                toast.style.transition = 'all 0.3s ease';
+                setTimeout(() => toast.remove(), 300);
+            }, 3200);
+        }
+
+        function openModal({ title, message, confirmText = 'Confirmar', hideCancel = false, isReveal = false, onConfirm }) {
+            const modal = document.getElementById('custom-modal');
+            const titleEl = document.getElementById('modal-title');
+            const msgEl = document.getElementById('modal-message');
+            const confirmBtn = document.getElementById('modal-confirm-btn');
+            const cancelBtn = document.getElementById('modal-cancel-btn');
+            const iconWrapper = document.getElementById('modal-icon-wrapper');
+
+            titleEl.textContent = title;
+            msgEl.textContent = message;
+            confirmBtn.textContent = confirmText;
+
+            if (isReveal) {
+                iconWrapper.className = 'w-12 h-12 rounded-2xl bg-ruby-100 text-ruby-600 flex items-center justify-center mb-4';
+                iconWrapper.innerHTML = `<svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M20 12v10H4V12M2 7h20v5H2V7zm10 0v15m0-15H7.5a2.5 2.5 0 110-5C11 2 12 7 12 7zm0 0h4.5a2.5 2.5 0 100-5C13 2 12 7 12 7z"/></svg>`;
+                msgEl.className = 'text-slate-900 font-display font-bold text-lg bg-amber-50 p-4 rounded-2xl border border-amber-200 mb-6 text-center';
+            } else {
+                iconWrapper.className = 'w-12 h-12 rounded-2xl bg-amber-100 text-amber-600 flex items-center justify-center mb-4';
+                iconWrapper.innerHTML = `<svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z"/></svg>`;
+                msgEl.className = 'text-slate-600 text-sm leading-relaxed mb-6';
+            }
+
+            if (hideCancel) {
+                cancelBtn.classList.add('hidden');
+            } else {
+                cancelBtn.classList.remove('hidden');
+            }
+
+            modal.classList.remove('hidden');
+            modal.classList.add('flex');
+
+            const close = () => {
+                modal.classList.add('hidden');
+                modal.classList.remove('flex');
+            };
+
+            cancelBtn.onclick = close;
+            confirmBtn.onclick = () => {
+                close();
+                if (onConfirm) onConfirm();
+            };
+        }
+
+        // ===================================================================
+        // 8. EFEITO DE CONFETES EM CANVAS PURO
+        // ===================================================================
+        let confettiAnimationId = null;
+
+        function launchConfetti() {
+            const canvas = document.getElementById('confetti-canvas');
+            const ctx = canvas.getContext('2d');
+            canvas.classList.remove('hidden');
+
+            canvas.width = window.innerWidth;
+            canvas.height = window.innerHeight;
+
+            const colors = ['#e11d48', '#f59e0b', '#10b981', '#3b82f6', '#ec4899', '#fbbf24'];
+            const particles = [];
+
+            for (let i = 0; i < 130; i++) {
+                particles.push({
+                    x: Math.random() * canvas.width,
+                    y: Math.random() * canvas.height - canvas.height,
+                    w: Math.random() * 10 + 6,
+                    h: Math.random() * 6 + 4,
+                    color: colors[Math.floor(Math.random() * colors.length)],
+                    speedY: Math.random() * 3.5 + 2,
+                    speedX: Math.random() * 2 - 1,
+                    rotation: Math.random() * 360,
+                    rotationSpeed: Math.random() * 8 - 4
+                });
+            }
+
+            let frames = 0;
+            function animate() {
+                ctx.clearRect(0, 0, canvas.width, canvas.height);
+                frames++;
+
+                particles.forEach(p => {
+                    p.y += p.speedY;
+                    p.x += p.speedX;
+                    p.rotation += p.rotationSpeed;
+
+                    ctx.save();
+                    ctx.translate(p.x, p.y);
+                    ctx.rotate((p.rotation * Math.PI) / 180);
+                    ctx.fillStyle = p.color;
+                    ctx.fillRect(-p.w / 2, -p.h / 2, p.w, p.h);
+                    ctx.restore();
+
+                    if (p.y > canvas.height && frames < 180) {
+                        p.y = -10;
+                        p.x = Math.random() * canvas.width;
+                    }
+                });
+
+                if (frames < 260) {
+                    confettiAnimationId = requestAnimationFrame(animate);
+                } else {
+                    stopConfetti();
+                }
+            }
+
+            stopConfetti();
+            animate();
+        }
+
+        function stopConfetti() {
+            if (confettiAnimationId) {
+                cancelAnimationFrame(confettiAnimationId);
+                confettiAnimationId = null;
+            }
+            const canvas = document.getElementById('confetti-canvas');
+            canvas.classList.add('hidden');
+        }
+
+        // ===================================================================
+        // 9. INICIALIZAÇÃO E EVENT LISTENERS
+        // ===================================================================
+        window.addEventListener('DOMContentLoaded', () => {
+            // Verifica se a URL possui um link secreto (#revelar=...)
+            const isRevealMode = checkUrlHash();
+
+            if (!isRevealMode) {
+                loadState();
+            }
+
+            // Adicionar participante ao pressionar Enter
+            document.getElementById('participant-input').addEventListener('keydown', (e) => {
+                if (e.key === 'Enter') {
+                    e.preventDefault();
+                    addSingleParticipant();
+                }
+            });
+
+            // Salva automaticamente os detalhes do evento ao digitar
+            ['event-name', 'event-date', 'event-value'].forEach(id => {
+                document.getElementById(id).addEventListener('input', saveState);
+            });
+
+            // Escuta alterações no hash (ex: usuário clicou em outro link secreto na mesma aba)
+            window.addEventListener('hashchange', () => {
+                if (!checkUrlHash()) {
+                    loadState();
+                    switchView('view-setup');
+                }
+            });
+
+            // Ajusta canvas de confetes ao redimensionar a tela
+            window.addEventListener('resize', () => {
+                const canvas = document.getElementById('confetti-canvas');
+                if (!canvas.classList.contains('hidden')) {
+                    canvas.width = window.innerWidth;
+                    canvas.height = window.innerHeight;
+                }
+            });
+        });
+    </script>
+</body>
+</html>
